@@ -165,6 +165,9 @@ function startDict() {
 
 /* the browser's speech recognition: stops at pauses, so it is started again each time */
 let rec = null, fails = 0, blanks = 0;
+/* phones beep each time listening starts. One long session means one beep at Start, but some phones then repeat words, so it is a choice */
+let longMode = !!jget(LS, 'bsl-long', false);
+if (ANDROID && SR) { $('quietWrap').hidden = false; $('quiet').checked = longMode; $('quiet').onchange = () => { longMode = $('quiet').checked; jset(LS, 'bsl-long', longMode); log('long session ' + longMode); if (on && engine === 'sr') { halt(); startSR(); } }; }
 const plain = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 function joinResults(results) {   // phones repeat a growing phrase as several "final" results: keep only the last of each
   const seg = []; let loose = '';
@@ -172,7 +175,7 @@ function joinResults(results) {   // phones repeat a growing phrase as several "
   return {done: seg.join(' '), loose: loose.trim()};
 }
 function startSR() {
-  engine = 'sr'; stopWhy = ''; const r = rec = new SR(), t0 = Date.now(); r.continuous = !ANDROID; r.interimResults = true; r.lang = 'en-US'; let err = '', n = 0;   // phones don't support one long session
+  engine = 'sr'; stopWhy = ''; const r = rec = new SR(), t0 = Date.now(); r.continuous = !ANDROID || longMode; r.interimResults = true; r.lang = 'en-US'; let err = '', n = 0;   // phones don't support one long session
   for (const k of ['audiostart', 'soundstart', 'speechstart', 'nomatch']) r['on' + k] = () => log(k);
   r.onstart = () => { log('listening'); if (rec === r) { setMic(true, 'Listening'); if (!onSince) onSince = lastWords = Date.now(); } };
   r.onresult = e => { if (rec !== r) return; fails = blanks = 0; const j = joinResults(e.results); if (!n++) log('result ' + (j.done + j.loose).length); if (j.done || j.loose) heardSome(); guess = j.loose; if (j.done !== sess) { sess = j.done; heardWords(); } paintLive(); };
