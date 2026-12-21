@@ -122,7 +122,7 @@ function heardWords() {   // called whenever settled words change
 function paintLive() { const t = (talk() + ' ' + guess).trim().split(/\s+/).slice(-34).join(' '); $('liveText').textContent = t; }
 
 /* ---------- microphone ---------- */
-const UA = navigator.userAgent, ANDROID = /Android/i.test(UA), INAPP = /; wv\)|\bClaude\/|ClaudeApp|AnthropicApp/i.test(UA);   // inside the Claude phone app the microphone is never allowed
+const UA = navigator.userAgent, ANDROID = /Android/i.test(UA) || (/Linux/i.test(UA) && navigator.maxTouchPoints > 1),   /* a phone or tablet showing the desktop site hides the word Android */ INAPP = /; wv\)|\bClaude\/|ClaudeApp|AnthropicApp/i.test(UA);   // inside the Claude phone app the microphone is never allowed
 const SR = INAPP ? null : window.SpeechRecognition || window.webkitSpeechRecognition;
 let dict = null, on = false, engine = '', lock = null, stopWhy = '', gotWords = false, onSince = 0;   // gotWords: this press of Start has produced words
 let prefer = jget(LS, 'bsl-engine', '');   // the way of listening that last worked on this device
