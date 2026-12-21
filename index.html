@@ -87,6 +87,7 @@ dialog::backdrop{background:rgba(30,6,10,.6)}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span id="micLabel">Wait</span></button>
   <div><p id="state" role="status">Getting ready…</p><p id="live"><span id="liveText"></span></p></div>
   <div id="other"><button id="boxOpen" type="button" aria-expanded="false" aria-controls="box">Use my keyboard’s microphone</button> <button id="test" type="button" hidden>Test the microphone</button>
+    <label id="quietWrap" hidden style="display:block;margin-top:10px;color:#fff"><input type="checkbox" id="quiet" style="flex:none;min-height:0;width:22px;height:22px;vertical-align:middle;margin-right:8px">Fewer beeps: listen in one long session</label>
     <div id="box" hidden><label for="words">Tap in the box, then the microphone on your keyboard, and talk. If the keyboard stops at a pause, tap its microphone again.</label>
       <textarea id="words" rows="4" placeholder="What you say lands here"></textarea><button id="boxClear" type="button">Clear the box</button></div></div>
   <details id="privacy"><summary>Where the sound goes</summary>
