@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bible study listener</title>
+<meta name="claude:search" content="A Bible study listening app. Turn on the microphone during a study and it picks out the Bible verses people mention, quote or echo in a saying, shows the full text, and saves them with a button to read back or hear aloud later. It says when a well-known saying is not in the Bible. It can also explain the biblical principle being discussed and look things up on the internet. Deep red header with one large microphone button, lists of heard and saved verses. Also known as a verse catcher or sermon note taker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#171012);--panel:light-dark(#f8f1f1,#24181b);--ink:light-dark(#201416,#f4eae8);--soft:light-dark(#66555a,#bfaeb0);
+--red:light-dark(#a3142c,#ff9aa5);--btn:light-dark(#a3142c,#b9243e);--line:light-dark(#e6d6d8,#41302f);--band:light-dark(#6d1626,#4a101c);--bandink:#fff;--bandsoft:#f3d5d9;--gold:#f0bf4c;
+--serif:Literata,Georgia,serif;--sans:Figtree,system-ui,"Segoe UI",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main{background:var(--btn);border-color:var(--btn);color:#fff}
+.quiet{border-color:transparent;background:transparent;color:var(--red);padding-inline:8px}
+header{background:var(--band);color:var(--bandink);padding:20px 16px 22px}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:center}
+h1{font:600 clamp(26px,6vw,40px)/1.05 var(--serif);margin:0 0 6px;grid-column:1/-1}
+#mic{width:112px;height:112px;border-radius:50%;border:4px solid #fff;background:#fff;color:#8c1428;font-size:17px;line-height:1.15;padding:0;display:grid;place-content:center;justify-items:center;gap:4px}
+#mic svg{width:34px;height:34px}
+#mic.on{background:var(--gold);border-color:var(--gold);color:#3a0a12}
+@media(prefers-reduced-motion:no-preference){#mic.on{animation:p 2s ease-in-out infinite}@keyframes p{50%{box-shadow:0 0 0 14px rgba(240,191,76,.28)}}}
+#state{font-size:19px;font-weight:600;margin:0}
+#live{margin:4px 0 0;color:var(--bandsoft);min-height:3.1em;max-height:4.7em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#privacy{grid-column:1/-1;margin:10px 0 0;font-size:14px;color:var(--bandsoft)}
+#other{grid-column:1/-1;margin-top:12px}#other button{background:transparent;color:#fff;border-color:rgba(255,255,255,.65)}
+#box{margin-top:10px}#box label{display:block;color:var(--bandsoft);margin-bottom:6px}
+#words{width:100%;font:16px/1.5 var(--sans);border:0;border-radius:10px;padding:10px 12px;background:#fff;color:#201416;display:block;margin-bottom:8px}
+#privacy summary{cursor:pointer;min-height:32px;font-weight:600;color:#fff}
+#privacy p{margin:4px 0;max-width:72ch}
+#warn{background:var(--gold);color:#2b1a00;padding:12px 16px;font-weight:500}
+#warn .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#warn span{flex:1 1 220px}
+#warn button{background:#fff;color:#2b1a00;border-color:#fff}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav button{border:0;border-radius:0;background:none;border-bottom:4px solid transparent;color:var(--soft);padding:12px 4px;min-height:52px}
+nav button[aria-selected=true]{color:var(--red);border-color:var(--btn)}
+main{padding:18px 16px 90px}
+section h2{font:600 22px/1.2 var(--serif);margin:0 0 4px}
+.hint{color:var(--soft);margin:0 0 14px;max-width:62ch}
+form{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+input{flex:1 1 170px;min-height:46px;border:1px solid var(--soft);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
+.cards{display:grid;gap:14px}
+article{background:var(--panel);border-radius:14px;padding:16px;position:relative}
+article h3{font:600 23px/1.2 var(--serif);color:var(--red);margin:0;padding-right:44px}
+.said{color:var(--soft);font-size:14px;margin:3px 0 8px;overflow-wrap:anywhere}
+.text{font:400 19px/1.6 var(--serif);margin:0 0 12px}
+.text sup{font:600 12px var(--sans);color:var(--red);margin-right:3px}
+.text.long{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.x{position:absolute;top:8px;right:8px;width:44px;padding:0;border-color:transparent;background:none;color:var(--soft);font-size:20px;font-weight:400}
+.saved::before{content:"";position:absolute;top:0;right:22px;width:18px;height:34px;background:var(--btn);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.day{font-weight:700;margin:20px 0 8px}.day:first-child{margin-top:0}
+.body{white-space:pre-wrap;margin:0 0 12px;overflow-wrap:anywhere}
+.src{margin:0 0 12px;padding-left:20px;font-size:15px}.src a,.body a{color:var(--red);overflow-wrap:anywhere}
+.vs{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:12px}
+.vs li{border-top:1px solid var(--line);padding-top:12px}.vs b{color:var(--red);font:600 18px var(--serif)}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:22px 16px;color:var(--soft);margin:0}
+dialog{width:min(680px,100% - 20px);max-height:86vh;border:0;border-radius:16px;padding:0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(30,6,10,.6)}
+.dh{position:sticky;top:0;background:var(--band);color:#fff;padding:12px 14px;display:flex;gap:6px;align-items:center}
+.dh h2{flex:1;margin:0;font:600 22px var(--serif)}.dh button{background:none;border-color:rgba(255,255,255,.5);min-width:44px;padding:6px 10px}
+#chv{padding:6px 14px 24px}
+#chv div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);font:400 18px/1.55 var(--serif)}
+#chv .hit{background:var(--panel);margin-inline:-14px;padding-inline:14px}
+#chv button{font:600 15px var(--sans)}
+#toast{position:fixed;inset-inline:12px;bottom:14px;margin:auto;max-width:460px;background:#201416;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:9}
+#toast span{flex:1}#toast button{background:none;color:var(--gold);border-color:var(--gold)}
+@media(min-width:1000px){nav{display:none}main .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}main section[hidden]{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Bible study listener</h1>
+  <button id="mic" type="button" aria-pressed="false" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span id="micLabel">Wait</span></button>
+  <div><p id="state" role="status">Getting ready…</p><p id="live"><span id="liveText"></span></p></div>
+  <div id="other"><button id="boxOpen" type="button" aria-expanded="false" aria-controls="box">Use my keyboard’s microphone</button> <button id="test" type="button" hidden>Test the microphone</button>
+    <div id="box" hidden><label for="words">Tap in the box, then the microphone on your keyboard, and talk. If the keyboard stops at a pause, tap its microphone again.</label>
+      <textarea id="words" rows="4" placeholder="What you say lands here"></textarea><button id="boxClear" type="button">Clear the box</button></div></div>
+  <details id="privacy"><summary>Where the sound goes</summary>
+    <p id="where"></p>
+    <p>With your keyboard’s microphone, the sound goes to the company that makes the keyboard, usually Google or Samsung.</p>
+    <p>If the microphone acts up, the page keeps a short technical note so Claude can fix it. It lists what the microphone did, never the words.</p>
+    <p>The page never records or keeps the sound. The words it hears are shown here and cleared when the page is closed. Only what you press Save on is kept.</p>
+    <p>The page finds verses and sayings by itself. The words go to Claude only when you press “Match what was just said” (the last minute or so) or “What principle is this?” (the last few minutes), or when you type a saying the page can’t match alone. An internet search sends your question, never the conversation.</p>
+    <p>Let everyone in the room know before you turn it on.</p></details>
+</div></header>
+<div id="warn" role="alert" hidden><div class="wrap"><span id="warnText"></span><button id="warnBtn" type="button" hidden></button><button id="warnX" type="button">OK</button></div></div>
+<nav aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" id="tHeard" aria-controls="sHeard" aria-selected="true">Heard</button>
+  <button role="tab" id="tAsk" aria-controls="sAsk" aria-selected="false">Understand</button>
+  <button role="tab" id="tSaved" aria-controls="sSaved" aria-selected="false">Saved</button></div></nav>
+<main><div class="wrap">
+  <section id="sHeard" aria-labelledby="hHeard"><h2 id="hHeard">Verses heard</h2>
+    <p class="hint">Newest at the top. Press Save on the ones you want to keep.</p>
+    <form id="addForm"><input id="add" autocomplete="off" aria-label="Type a verse or a saying" placeholder="Type a verse or a saying"><button id="addBtn">Find</button></form>
+    <p class="row"><button id="match" type="button" disabled>Match what was just said</button></p>
+    <p class="hint" id="matchNote" role="status"></p>
+    <p class="empty" id="heardEmpty">Verses show up here as people say them, like “Romans chapter 8 verse 28”. Reading one aloud works too, and so does a saying like “go the extra mile”.</p>
+    <div class="cards" id="heard"></div></section>
+  <section id="sAsk" aria-labelledby="hAsk" hidden><h2 id="hAsk">Understand it</h2>
+    <p class="hint">Look something up on the internet here. Opened from Claude, it can also work out the biblical principle from the last few minutes of talk.</p>
+    <p class="row"><button id="principle" class="main" type="button" disabled>What principle is this?</button></p>
+    <form id="askForm"><input id="ask" autocomplete="off" aria-label="Question to look up" placeholder="Ask or look something up"><button id="askBtn" disabled>Search the internet</button></form>
+    <p class="hint" id="askNote"></p>
+    <div class="cards" id="answers"></div></section>
+  <section id="sSaved" aria-labelledby="hSaved" hidden><h2 id="hSaved">Saved</h2>
+    <p class="hint" id="savedNote">Saved on this device.</p>
+    <p class="row" id="savedTools" hidden><button id="readAll" type="button">Read all aloud</button><button id="copyAll" type="button">Copy all</button></p>
+    <p class="empty" id="savedEmpty">Nothing saved yet. Verses you save wait here to be read back.</p>
+    <div class="cards" id="saved"></div></section>
+</div></main>
+<dialog id="ch" aria-labelledby="chT"><div class="dh"><h2 id="chT"></h2><button id="chP" type="button" aria-label="Previous chapter">‹</button><button id="chN" type="button" aria-label="Next chapter">›</button><button id="chX" type="button">Close</button></div><div id="chv"></div></dialog>
+<div id="toast" role="status" hidden><span id="toastText"></span><button id="toastBtn" type="button" hidden>Undo</button></div>
+<script src="spotter.js"></script>
+<script src="sayings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
